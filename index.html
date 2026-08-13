@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Streamflix — Security Awareness Simulation</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #0a0a0d;
+    --card: #1b1b1f;
+    --red: #d81e3f;
+    --ember: #ff5a4e;
+    --text: #f2f1ee;
+    --text-dim: #a8a6ac;
+    --border: #2a2a2f;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+
+/* =========================
+   TRAINING BADGE
+========================= */
+
+.training-badge {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+
+    background:
+        repeating-linear-gradient(
+            135deg,
+            #3a1414,
+            #3a1414 10px,
+            #2a0d0d 10px,
+            #2a0d0d 20px
+        );
+
+    color: #ffd8d8;
+    text-align: center;
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+
+    padding: 6px 10px;
+    border-bottom: 1px solid #521818;
+}
+
+
+/* =========================
+   PAGE SYSTEM
+========================= */
+
+.view {
+    display: none;
+    min-height: 100vh;
+    padding-top: 30px;
+}
+
+.view.active {
+    display: block;
+}
+
+
+/* =========================
+   LOGIN
+========================= */
+
+#login-view {
+    position: relative;
+
+    background:
+        radial-gradient(
+            ellipse at top left,
+            rgba(216,30,63,0.25),
+            transparent 55%
+        ),
+
+        radial-gradient(
+            ellipse at bottom right,
+            rgba(216,30,63,0.12),
+            transparent 55%
+        ),
+
+        var(--bg);
+}
+
+.login-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 40px;
+}
+
+.logo {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.02em;
+    color: var(--red);
+}
+
+.logo span {
+    color: var(--text);
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero-copy {
+    max-width: 720px;
+    margin: 40px auto 0;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.hero-copy h1 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(28px, 5vw, 46px);
+    line-height: 1.15;
+    margin-bottom: 14px;
+}
+
+.hero-copy p {
+    color: #ffea73;
+    font-size: 16px;
+}
+
+.urgency {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--ember);
+    font-weight: 700;
+    font-size: 15px;
+}
+
+
+/* =========================
+   LOGIN PANEL
+========================= */
+
+.login-panel {
+    max-width: 420px;
+    margin: 44px auto 60px;
+
+    background: rgba(10,10,12,0.85);
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    padding: 40px 34px 34px;
+
+    backdrop-filter: blur(6px);
+}
+
+.login-panel h2 {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 22px;
+}
+
+
+/* =========================
+   INPUTS
+========================= */
+
+.field {
+    width: 100%;
+
+    padding: 14px 16px;
+    margin-bottom: 14px;
+
+    border-radius: 8px;
+    border: 1px solid var(--border);
+
+    background: #232327;
+    color: var(--text);
+
+    font-size: 15px;
+    outline: none;
+}
+
+.field::placeholder {
+    color: #75737a;
+}
+
+.field:focus {
+    border-color: var(--red);
+}
+
+
+/* =========================
+   SIGN IN
+========================= */
+
+.signin-btn {
+    width: 100%;
+
+    padding: 14px 16px;
+    margin-top: 8px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: var(--red);
+    color: white;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.signin-btn:hover {
+    background: var(--ember);
+}
+
+.signin-btn:disabled {
+    opacity: 0.7;
+    cursor: default;
+}
+
+
+/* =========================
+   LOADING
+========================= */
+
+.loading-wrap {
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 14px 0 4px;
+
+    color: var(--text-dim);
+    font-size: 14px;
+}
+
+.loading-wrap.active {
+    display: flex;
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+
+    border: 2px solid var(--border);
+    border-top-color: var(--red);
+
+    border-radius: 50%;
+
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================
+   REVEAL MODAL
+========================= */
+
+.reveal-overlay {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,0.82);
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    z-index: 1000;
+
+    padding: 20px;
+}
+
+.reveal-overlay.active {
+    display: flex;
+}
+
+.reveal-card {
+    max-width: 650px;
+    width: 100%;
+
+    background: #1b1b1f;
+
+    border-top: 5px solid var(--red);
+
+    border-radius: 16px;
+
+    padding: 50px 40px;
+
+    text-align: center;
+
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+}
+
+.reveal-card .icon {
+    width: 80px;
+    height: 80px;
+
+    border-radius: 50%;
+
+    background: var(--red);
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 48px;
+    font-weight: bold;
+
+    margin: 0 auto 25px;
+}
+
+.reveal-card h2 {
+    font-size: 36px;
+    margin-bottom: 25px;
+}
+
+.reveal-card p {
+    color: var(--text-dim);
+
+    font-size: 16px;
+    line-height: 1.7;
+
+    margin-bottom: 20px;
+}
+
+.reveal-card p strong {
+    color: var(--text);
+}
+
+.reveal-close {
+    margin-top: 10px;
+
+    width: 100%;
+
+    padding: 15px;
+
+    border-radius: 8px;
+    border: none;
+
+    background: var(--red);
+    color: white;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.reveal-close:hover {
+    background: var(--ember);
+}
+
+
+/* =========================
+   ARTIFACT INSTRUCTION MODAL
+========================= */
+
+.artifact-overlay {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,0.88);
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    z-index: 1100;
+
+    padding: 20px;
+}
+
+.artifact-overlay.active {
+    display: flex;
+}
+
+.artifact-card {
+    width: 100%;
+    max-width: 620px;
+
+    background: #1b1b1f;
+
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--red);
+
+    border-radius: 16px;
+
+    padding: 40px;
+
+    text-align: center;
+
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
+
+.artifact-icon {
+    font-size: 52px;
+    margin-bottom: 15px;
+}
+
+.artifact-card h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.artifact-card p {
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.artifact-file {
+    display: inline-block;
+
+    padding: 12px 18px;
+
+    margin: 8px 0 20px;
+
+    background: #101014;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    color: #ff7777;
+
+    font-family: monospace;
+    font-weight: 700;
+}
+
+.artifact-note {
+    font-size: 13px;
+    color: #8f8d94;
+}
+
+.artifact-close {
+    width: 100%;
+
+    padding: 14px;
+
+    margin-top: 12px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #2a2a2f;
+
+    color: white;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.artifact-close:hover {
+    background: #35353b;
+}
+
+
+/* =========================
+   HOMEPAGE
+========================= */
+
+#home-view {
+    background: var(--bg);
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+
+    padding: 18px 40px;
+
+    position: sticky;
+    top: 30px;
+
+    z-index: 10;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(10,10,12,0.95),
+            rgba(10,10,12,0)
+        );
+}
+
+.nav-links {
+    display: flex;
+    gap: 22px;
+    list-style: none;
+}
+
+.nav-links li {
+    font-size: 14px;
+    color: var(--text-dim);
+    cursor: pointer;
+}
+
+.nav-links li:hover {
+    color: var(--text);
+}
+
+
+/* =========================
+   HERO BANNER
+========================= */
+
+.hero-banner {
+    position: relative;
+
+    height: 60vh;
+    min-height: 340px;
+
+    margin: 0 40px 30px;
+
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            to top,
+            rgba(10,10,12,1),
+            rgba(10,10,12,0.1) 60%
+        ),
+
+        linear-gradient(
+            120deg,
+            #3a0d16,
+            #0f0f12 70%
+        );
+
+    display: flex;
+
+    align-items: flex-end;
+
+    padding: 40px;
+}
+
+.banner-content {
+    max-width: 520px;
+}
+
+.banner-tag {
+    display: inline-block;
+
+    background: var(--red);
+    color: white;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    padding: 5px 10px;
+
+    border-radius: 4px;
+
+    margin-bottom: 12px;
+}
+
+.hero-banner h2 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(24px, 4vw, 38px);
+    margin-bottom: 10px;
+}
+
+.hero-banner p {
+    color: var(--text-dim);
+    font-size: 14.5px;
+    margin-bottom: 18px;
+}
+
+.banner-btn {
+    background: white;
+    color: #111;
+
+    border: none;
+
+    padding: 12px 22px;
+
+    border-radius: 6px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* =========================
+   MOVIE ROWS
+========================= */
+
+.row-section {
+    padding: 0 40px 28px;
+}
+
+.row-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.card-row {
+    display: flex;
+    gap: 14px;
+
+    overflow-x: auto;
+
+    padding-bottom: 8px;
+}
+
+.movie-card {
+    flex: 0 0 auto;
+
+    width: 160px;
+    height: 90px;
+
+    border-radius: 8px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--card),
+            #26262b
+        );
+
+    border: 1px solid var(--border);
+
+    display: flex;
+    align-items: flex-end;
+
+    padding: 8px;
+
+    font-size: 12px;
+
+    cursor: pointer;
+
+    position: relative;
+
+    overflow: hidden;
+
+    transition: 0.2s ease;
+}
+
+.movie-card::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(216,30,63,0.35),
+            transparent 70%
+        );
+}
+
+.movie-card span {
+    position: relative;
+
+    z-index: 1;
+
+    color: white;
+
+    font-weight: 600;
+}
+
+.movie-card:hover {
+    transform: translateY(-4px) scale(1.03);
+    border-color: var(--red);
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+footer.disclosure {
+    text-align: center;
+
+    padding: 30px 20px 50px;
+
+    color: var(--text-dim);
+
+    font-size: 12px;
+
+    max-width: 700px;
+
+    margin: 0 auto;
+
+    line-height: 1.6;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 640px) {
+
+    .login-header,
+    .navbar {
+        padding: 18px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .login-panel {
+        margin: 30px 16px 40px;
+        padding: 28px 20px;
+    }
+
+    .hero-banner {
+        margin: 0 16px 24px;
+        padding: 24px;
+    }
+
+    .row-section {
+        padding: 0 16px 24px;
+    }
+
+    .reveal-card,
+    .artifact-card {
+        padding: 30px 22px;
+    }
+
+    .reveal-card h2,
+    .artifact-card h2 {
+        font-size: 28px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="training-badge">
+    AUTHORIZED SECURITY AWARENESS SIMULATION
+</div>
+
+
+<!-- =========================
+     LOGIN PAGE
+========================= -->
+
+<section id="login-view" class="view active">
+
+    <div class="login-header">
+
+        <div class="logo">
+            STREAM<span>FLIX</span>
+        </div>
+
+    </div>
+
+
+    <div class="hero-copy">
+
+        <h1>
+            Unlimited movies, series, and more...
+        </h1>
+
+        <p>
+            Watch anywhere for FREE!
+        </p>
+
+        <div class="urgency">
+            ⚡ Ready to watch? Sign in now to stay updated
+            with the latest movies!
+        </div>
+
+    </div>
+
+
+    <div class="login-panel">
+
+        <h2>
+            Sign In
+        </h2>
+
+        <form id="login-form">
+
+            <input
+                class="field"
+                type="text"
+                id="user-field"
+                placeholder="Email or phone number"
+                autocomplete="off"
+                required
+            >
+
+            <input
+                class="field"
+                type="password"
+                id="pass-field"
+                placeholder="Password"
+                autocomplete="off"
+                required
+            >
+
+            <button
+                type="submit"
+                class="signin-btn"
+                id="signin-btn"
+            >
+                Sign In
+            </button>
+
+            <div
+                class="loading-wrap"
+                id="loading-wrap"
+            >
+
+                <div class="spinner"></div>
+
+                Signing you in...
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     PHISHING REVEAL
+========================= -->
+
+<div
+    class="reveal-overlay"
+    id="reveal-overlay"
+>
+
+    <div class="reveal-card">
+
+        <div class="icon">
+            !
+        </div>
+
+        <h2>
+            You've Been Phished!
+        </h2>
+
+        <p>
+            This was a phishing simulation.
+        </p>
+
+        <p>
+            The sign-in page you just passed through
+            was designed to look like a real
+            streaming-service login.
+        </p>
+
+        <p>
+            In an actual attack, a page like this
+            could potentially be used to steal
+            your email address and password.
+        </p>
+
+        <p>
+            <strong>
+                Nothing you typed was collected,
+                stored, or transmitted.
+            </strong>
+        </p>
+
+        <button
+            class="reveal-close"
+            id="reveal-close"
+        >
+            Continue
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     ARTIFACT DOWNLOAD
+========================= -->
+
+<div
+    class="artifact-overlay"
+    id="artifact-overlay"
+>
+
+    <div class="artifact-card">
+
+        <div class="artifact-icon">
+            📄
+        </div>
+
+        <h2>
+            Training Artifact Downloaded
+        </h2>
+
+        <p>
+            The security-awareness training artifact
+            has been downloaded to your computer.
+        </p>
+
+        <div class="artifact-file">
+            phishingdemo.bat
+        </div>
+
+        <p>
+            For this exercise, manually locate the file
+            in your Downloads folder and open it.
+        </p>
+
+        <p class="artifact-note">
+            Windows may display a security warning.
+            Review the warning before deciding whether
+            to continue.
+        </p>
+
+        <button
+            class="artifact-close"
+            id="artifact-close"
+        >
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     HOMEPAGE
+========================= -->
+
+<section id="home-view" class="view">
+
+    <nav class="navbar">
+
+        <div class="logo">
+            STREAM<span>FLIX</span>
+        </div>
+
+        <ul class="nav-links">
+
+            <li>Home</li>
+            <li>TV Shows</li>
+            <li>Movies</li>
+            <li>My List</li>
+
+        </ul>
+
+    </nav>
+
+
+    <div class="hero-banner">
+
+        <div class="banner-content">
+
+            <div class="banner-tag">
+                Fictional Original
+            </div>
+
+            <h2>
+                Ember & Ash
+            </h2>
+
+            <p>
+                A smuggler crew races across a dying
+                star system to outrun the empire
+                that made them.
+            </p>
+
+            <button class="banner-btn">
+                ▶ Play Trailer
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="row-section">
+
+        <div class="row-title">
+            Trending Now
+        </div>
+
+        <div
+            class="card-row"
+            id="row-trending"
+        ></div>
+
+    </div>
+
+
+    <div class="row-section">
+
+        <div class="row-title">
+            Popular Movies
+        </div>
+
+        <div
+            class="card-row"
+            id="row-movies"
+        ></div>
+
+    </div>
+
+
+    <div class="row-section">
+
+        <div class="row-title">
+            Popular Series
+        </div>
+
+        <div
+            class="card-row"
+            id="row-series"
+        ></div>
+
+    </div>
+
+
+    <div class="row-section">
+
+        <div class="row-title">
+            Recommended for You
+        </div>
+
+        <div
+            class="card-row"
+            id="row-recommended"
+        ></div>
+
+    </div>
+
+
+    <footer class="disclosure">
+
+        This is a fictional streaming interface created
+        for an authorized security-awareness training exercise.
+
+        All titles and branding are fictional.
+
+        No credentials entered on the login screen were
+        collected, stored, or transmitted.
+
+    </footer>
+
+</section>
+
+
+<script>
+
+/* =========================
+   FICTIONAL MOVIE CONTENT
+========================= */
+
+const titleSets = {
+
+    "row-trending": [
+        "Ember & Ash",
+        "Neon Harbor",
+        "The Last Signal",
+        "Glass Horizon",
+        "Wolf Hour",
+        "Static Bloom"
+    ],
+
+    "row-movies": [
+        "Paper Tigers",
+        "Ash Valley",
+        "Midnight Ferry",
+        "Solar Drift",
+        "The Long Dark",
+        "Crimson Field"
+    ],
+
+    "row-series": [
+        "Echo Park",
+        "Iron Season",
+        "The Quiet Ones",
+        "Northbound",
+        "Fault Lines",
+        "Amber Road"
+    ],
+
+    "row-recommended": [
+        "Salt & Static",
+        "The Cartographer",
+        "Hollow Light",
+        "Rift Valley",
+        "Winter Signal",
+        "Low Drive"
+    ]
+
+};
+
+
+/* =========================
+   BUILD MOVIE ROWS
+========================= */
+
+function buildRows() {
+
+    Object.entries(titleSets).forEach(
+        function([rowId, titles]) {
+
+            const row =
+                document.getElementById(rowId);
+
+            row.innerHTML =
+                titles.map(
+                    function(title) {
+
+                        return `
+                            <div class="movie-card">
+                                <span>${title}</span>
+                            </div>
+                        `;
+
+                    }
+                ).join("");
+
+        }
+    );
+
+}
+
+buildRows();
+
+
+/* =========================
+   GET ELEMENTS
+========================= */
+
+const form =
+    document.getElementById("login-form");
+
+const userField =
+    document.getElementById("user-field");
+
+const passField =
+    document.getElementById("pass-field");
+
+const signinBtn =
+    document.getElementById("signin-btn");
+
+const loadingWrap =
+    document.getElementById("loading-wrap");
+
+const loginView =
+    document.getElementById("login-view");
+
+const homeView =
+    document.getElementById("home-view");
+
+const revealOverlay =
+    document.getElementById("reveal-overlay");
+
+const revealClose =
+    document.getElementById("reveal-close");
+
+const artifactOverlay =
+    document.getElementById("artifact-overlay");
+
+const artifactClose =
+    document.getElementById("artifact-close");
+
+
+/* =========================
+   LOGIN SIMULATION
+========================= */
+
+form.addEventListener(
+    "submit",
+    function(event) {
+
+        event.preventDefault();
+
+        /*
+         * Immediately discard the entered values.
+         *
+         * They are NOT:
+         * - stored
+         * - sent to a server
+         * - written to localStorage
+         * - transmitted anywhere
+         */
+
+        userField.value = "";
+        passField.value = "";
+
+        signinBtn.disabled = true;
+
+        loadingWrap.classList.add("active");
+
+
+        setTimeout(
+            function() {
+
+                loginView.classList.remove("active");
+
+                homeView.classList.add("active");
+
+                window.scrollTo(0, 0);
+
+                loadingWrap.classList.remove("active");
+
+                signinBtn.disabled = false;
+
+
+                setTimeout(
+                    function() {
+
+                        revealOverlay.classList.add("active");
+
+                    },
+                    700
+                );
+
+            },
+            1200
+        );
+
+    }
+);
+
+
+/* =========================
+   DOWNLOAD TRAINING ARTIFACT
+========================= */
+
+function downloadSimulationBat() {
+
+    /*
+     * IMPORTANT:
+     *
+     * The BAT file is a separate static file
+     * located beside index.html:
+     *
+     *     index.html
+     *     phishingdemo.bat
+     *
+     * The website only downloads the file.
+     * It does NOT execute the file.
+     */
+
+    const batUrl = "./phishingdemo.bat";
+
+    const link = document.createElement("a");
+
+    link.href = batUrl;
+
+    link.download = "phishingdemo.bat";
+
+    link.style.display = "none";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+}
+
+
+/* =========================
+   CONTINUE
+========================= */
+
+revealClose.addEventListener(
+    "click",
+    function() {
+
+        /*
+         * Close the phishing reveal.
+         */
+        revealOverlay.classList.remove("active");
+
+
+        /*
+         * Start downloading the separate
+         * training artifact.
+         */
+        downloadSimulationBat();
+
+
+        /*
+         * Show instructions after the
+         * download has been triggered.
+         */
+        setTimeout(
+            function() {
+
+                artifactOverlay.classList.add("active");
+
+            },
+            700
+        );
+
+    }
+);
+
+
+/* =========================
+   CLOSE ARTIFACT MESSAGE
+========================= */
+
+artifactClose.addEventListener(
+    "click",
+    function() {
+
+        artifactOverlay.classList.remove("active");
+
+    }
+);
+
+</script>
+
+</body>
+</html>
